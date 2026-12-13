@@ -1,4 +1,6 @@
 ;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: BAPHOMET/TEST; Base: 10 -*- file: test/utilities-tests.lisp
+;; Copyright (c) 2008-2026, the BAPHOMET Authors
+;; Released under the MIT License. See baphomet/LICENSE for more information.
 
 (in-package :baphomet/test)
 
