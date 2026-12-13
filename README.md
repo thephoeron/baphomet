@@ -41,6 +41,30 @@ Quicksilver projects.
 [DEFINER]: http://common-lisp.net/project/cl-def/
 [CL-DEF]: http://common-lisp.net/project/definer/
 
+## Status
+
+As of version 0.2.0 (December 2026), `BAPHOMET` compiles and loads without
+warnings on SBCL, and has a full test suite and API documentation:
+
+- `def:definer` works again: it makes a type-package, a definer class and
+  a `DEF` macro for a new kind of definition form. See [DEF](docs/def.md).
+- The `BAPHOMET` and `DEF` packages export only what exists. `DEF` now
+  exports `definer`, `fexpr` and `print-object-method`, and the definition
+  forms that `def:definer` makes with the `e` option.
+- The type-packages share the generic functions of
+  `common-lisp/generic-interface` rather than making copies of their names.
+- The parser module is a small internal registry of rules, not yet part of
+  the definer syntax.
+- The test suite uses [cl-falsify](https://github.com/thephoeron/cl-falsify):
+  run it with `(asdf:test-system :baphomet)`.
+- The API is documented in [docs/](docs/README.md).
+
+See [CHANGELOG.md](CHANGELOG.md) for the full list of changes, including
+the exports that were removed.
+
+The type-categories listed below are still left out, and the LispWorks
+parts of the code haven't been tested since the rewrite.
+
 ### 03-27-2022
 
 The present codebase was in the midst of yet another massive rewrite, so the
@@ -82,7 +106,9 @@ disorganized:
 
 ## Support
 
-This library is built and tested on macOS with the following Lisp implementations:
+Version 0.2.0 is tested on SBCL 2.6.11 (Linux, x86-64).
+
+Version 0.1.0 was built and tested on macOS with the following Lisp implementations:
 
 - LispWorks 8.0.0 (64-bit)
 - SBCL 2.2.4
@@ -93,8 +119,10 @@ This library is built and tested on macOS with the following Lisp implementation
 
 ## Authors
 
-- @thephoeron
+- @thephoeron (maintainer)
 - @vy
+- Claude (Anthropic): the 0.2.0 repairs, the cl-falsify test suite and the
+  API documentation, orchestrated by @thephoeron
 
 ## License
 
