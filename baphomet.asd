@@ -13,7 +13,9 @@
   :name "BAPHOMET"
   :description "Extensible, declarative, type-dispatched definition forms with consistent syntax."
   :author '("\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
-            "Volkan Yazici <volkan.yazici@gmail.com>")
+            "Volkan Yazici <volkan.yazici@gmail.com>"
+            "Claude (Anthropic) <noreply@anthropic.com>")
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
   :homepage "https://thephoeron.github.io/baphomet/"
   :source-control (:git "https://github.com/thephoeron/baphomet")
   :bug-tracker "https://github.com/thephoeron/baphomet/issues"
@@ -21,8 +23,6 @@
   :version (:read-file-form "VERSION")
   :licence "MIT"
   :depends-on (closer-mop
-               serapeum
-               alexandria
                trivial-types)
   :serial t
   :components ((:file "packages")
@@ -40,13 +40,15 @@
                              (:file "functions")
                              (:file "macros")
                              (:file "object-system"))))
+  :in-order-to ((test-op (test-op :baphomet/test)))
   :perform (load-op :after (op c)
              (provide :baphomet)
              (pushnew :baphomet *features*)))
 
 (defsystem baphomet/test
-  :description "Test suite for BAPHOMET."
-  :author "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :description "cl-falsify test suite for BAPHOMET."
+  :author "Claude (Anthropic) <noreply@anthropic.com>"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
   :homepage "https://thephoeron.github.io/baphomet/"
   :source-control (:git "https://github.com/thephoeron/baphomet")
   :bug-tracker "https://github.com/thephoeron/baphomet/issues"
@@ -54,7 +56,18 @@
   :version (:read-file-form "VERSION")
   :licence "MIT"
   :depends-on (baphomet
-               parachute)
+               cl-falsify)
   :serial t
   :components ((:module test
-                :components ((:file "suite")))))
+                :serial t
+                :components ((:file "package")
+                             (:file "test-suite")
+                             (:file "types-tests")
+                             (:file "utilities-tests")
+                             (:file "definers-tests")
+                             (:file "definition-forms-tests")
+                             (:file "def-tests")
+                             (:file "parsers-tests")
+                             (:file "packages-tests")
+                             (:file "docs-tests"))))
+  :perform (test-op (op c) (uiop:symbol-call :cl-falsify :test-system "BAPHOMET/TEST:ALL")))
