@@ -1,4 +1,4 @@
-;; Copyright (c) 2022, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;; Copyright (c) 2008-2026, the BAPHOMET Authors
 ;; Released under the MIT License. See baphomet/LICENSE for more information.
 
 (in-package :baphomet/sys)
@@ -870,42 +870,49 @@
 
 (define-package common-lisp/environment
   (:nicknames cl/environment environment)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/binding
   (:nicknames cl/binding binding)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/reader
   (:nicknames cl/reader reader)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/evaluator
   (:nicknames cl/evaluator evaluator)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/compiler
   (:nicknames cl/compiler compiler)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/package
   (:nicknames cl/package package)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/type
   (:nicknames cl/type type)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export #:atom
@@ -934,6 +941,7 @@
 
 (define-package common-lisp/class
   (:nicknames cl/class class)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export #:array
@@ -984,18 +992,21 @@
 
 (define-package common-lisp/object
   (:nicknames cl/object object)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/structure
   (:nicknames cl/structure cl/struct structure struct)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/condition
   (:nicknames cl/condition condition)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export #:arithmetic-error
@@ -1031,6 +1042,7 @@
 
 (define-package common-lisp/restart
   (:nicknames cl/restart restart)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export #:abort
@@ -1044,6 +1056,7 @@
 
 (define-package common-lisp/type-specifier
   (:nicknames cl/type-specifier cl/typespec type-specifier typespec)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface cl/type cl/class cl/struct cl/condition)
   (:recycle cl)
   (:export #:and
@@ -1063,6 +1076,7 @@
 
 (define-package common-lisp/symbol
   (:nicknames cl/symbol symbol)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export #:declare
@@ -1078,12 +1092,14 @@
 
 (define-package common-lisp/number
   (:nicknames cl/number number)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/fixnum
   (:nicknames cl/fixnum fixnum)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
@@ -1097,6 +1113,7 @@
 
 (define-package common-lisp/integer
   (:nicknames cl/integer integer)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
@@ -1115,6 +1132,7 @@
 
 (define-package common-lisp/float
   (:nicknames cl/float float)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
@@ -1160,66 +1178,77 @@
 
 (define-package common-lisp/real-number
   (:nicknames cl/real-number real-number)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/rational-number
   (:nicknames cl/rational-number rational-number)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/complex-number
   (:nicknames cl/complex-number complex-number)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/character
   (:nicknames cl/character character)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/cons-cells
   (:nicknames cl/cons-cells cons-cells)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/sequence
   (:nicknames cl/sequence)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/array
   (:nicknames cl/array array)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/vector
   (:nicknames cl/vector vector)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/string
   (:nicknames cl/string string)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/list
   (:nicknames cl/list list)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export #:nil))
 
 (define-package common-lisp/constant/list
   (:nicknames cl/constant/list const/list)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export #:lambda-list-keywords))
@@ -1227,47 +1256,55 @@
 (define-package common-lisp/association-list
   (:nicknames cl/association-list association-list)
   (:recycle cl)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:export))
 
 (define-package common-lisp/property-list
   (:nicknames cl/property-list property-list)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/hash-table
   (:nicknames cl/hash-table hash-table)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/pathname
   (:nicknames cl/pathname pathname)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/file
   (:nicknames cl/file file)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/stream
   (:nicknames cl/stream stream)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/printer
   (:nicknames cl/printer printer)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
 (define-package common-lisp/format-string
   (:nicknames cl/format-string format-string)
+  (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
@@ -1282,10 +1319,6 @@
   (:shadowing-import-from lispworks
            #:with-unique-names
            #:*user-package*)
-  (:import-from serapeum
-           #:dict
-           #:href
-           #:@)
   (:import-from trivial-types
            #:type-specifier-p)
   (:export ;; types
@@ -1299,12 +1332,27 @@
            #:association-list
            #:module-p
            #:module
+           #:make-module
+           #:module-unit
+           #:module-symspace
            #:signature-p
            #:signature
+           #:signature-eval-op
+           #:signature-name
+           #:signature-typed-lambda-list
+           #:signature-return-type
            #:interface-p
            #:interface
+           #:i-name
+           #:i-module
+           #:i-signature
+           #:i-implementations
            #:implementation-p
            #:implementation
+           #:make-implementation
+           #:implementation-assertions
+           #:implementation-interface
+           #:implementation-machine-code
            ;; Evaluation Operators
            #:eval-op
            #:->
@@ -1316,6 +1364,7 @@
            ;; Utilities
            #:when-let
            #:ensure-function
+           #:fexpr-eval
            #:ensure-list
            #:ensure-plist
            #:ensure-symbol
@@ -1326,6 +1375,8 @@
            #:parse-components
            #:with-components
            ;; Definers
+           #:*language*
+           #:get-definer
            #:definer-class
            #:definer-name-of
            #:definer-options-of
@@ -1394,127 +1445,9 @@
 (define-package def
   (:nicknames define)
   (:use c2cl baphomet)
-  ;; base definition functor
+  ;; base definition functor: DEF:DEFINER also exports each definition form
+  ;; it defines with the #\e option
   (:export #:definer)
-  ;; models
-  (:export #:sample
-           #:model
-           #:attribute
-           #:property
-           #:component
-           #:assembly)
-  ;; metamachines
-  (:export #:state
-           #:mode
-           #:structure
-           #:control)
-  ;; machine models
-  (:export #:machine
-           #:literal
-           #:address
-           #:memory
-           #:register
-           #:cache
-           #:closure
-           #:continuation
-           #:operator
-           #:instruction
-           #:pseudoinstruction
-           #:label
-           #:algorithm
-           #:routine
-           #:subroutine
-           #:coroutine
-           #:program)
-  ;; domains / geometric spaces
-  (:export #:map
-           #:projection
-           #:transformation
-           #:mutation
-           #:composition
-           #:decomposition)
-  ;; analogues
-  (:export #:pattern
-           #:placeholder
-           #:modifier
-           #:comparison
-           #:difference
-           #:similarity
-           #:match)
-  ;; category-theory
-  (:export #:relation
-           #:object
-           #:collection
-           #:ordering
-           #:category
-           #:functor)
-  ;; Object Model of Common Lisp (plus Black Brane extensions)
-  (:export #:object
-           #:symbol
-           #:package
-           #:keyword
-           #:primitive
-           #:expression
-           #:form
-           #:lambda-form
-           #:phi-form
-           #:mu-form
-           #:s-expression #:s-expr #:sexpr
-           #:phi-expression #:phi-expr #:fexpr
-           #:mu-expression #:mu-expr #:meta-expr #:mexpr
-           #:application
-           #:expansion
-           #:substitution
-           #:reduction
-           #:evaluation
-           #:reading
-           #:compilation
-           #:loading
-           #:running
-           #:variable
-           #:constant
-           #:operator
-           #:special-operator
-           #:symbol-macro
-           #:binding
-           #:lexical-binding
-           #:dynamic-binding
-           #:function-binding
-           #:type-binding
-           #:compiler-binding
-           #:environment
-           #:namespace
-           #:sequence
-           #:string
-           #:vector
-           #:array
-           #:cons
-           #:list
-           #:property-list #:plist
-           #:association-list #:alist
-           #:lambda-list
-           #:ordinary-lambda-list
-           #:destructuring-lambda-list
-           #:macro-lambda-list
-           #:instance #:generator
-           #:place #:constructor #:getter #:setter #:setf
-           #:reader #:parser
-           #:writer #:printer
-           #:accessor
-           #:predicate
-           #:function
-           #:compiler-macro
-           #:macro-function
-           #:generic-function
-           #:template-function
-           #:print-object-method
-           #:method
-           #:demon-method
-           #:metaclass
-           #:class
-           #:slot
-           #:struct
-           #:type
-           #:condition
-           #:signal
-           #:event))
+  ;; canonical forms
+  (:export #:fexpr
+           #:print-object-method))

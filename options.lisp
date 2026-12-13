@@ -1,4 +1,4 @@
-;; Copyright (c) 2022, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;; Copyright (c) 2008-2026, the BAPHOMET Authors
 ;; Released under the MIT License. See baphomet/LICENSE for more information.
 
 (in-package :baphomet)
@@ -31,13 +31,21 @@
   "Validates definer options of function like definers."
   (destructuring-bind (options extra-options)
       ;; Extract definer options.
+      ;; The first element is a symbol whose name's characters are the
+      ;; options, or NIL for none; the rest is a property list of extra
+      ;; options. A first element that isn't a symbol of available option
+      ;; characters starts the extra options.
       (let* ((options (options-of definer))
-             (probable-options (coerce (symbol-name (car options)) 'list))
+             (head (car options))
              (available-options (available-definer-options definer)))
-        (if (set-difference
-             probable-options available-options :test #'char-equal)
-            (list nil options)
-            (list probable-options (rest options))))
+        (cond ((null head)
+               (list nil (rest options)))
+              ((and (symbolp head)
+                    (null (set-difference (coerce (symbol-name head) 'list)
+                                          available-options :test #'char-equal)))
+               (list (coerce (symbol-name head) 'list) (rest options)))
+              (t
+               (list nil options))))
     ;; Check extra options.
     (when (and extra-options (not extra-options-writer))
       (oerror "Invalid definer options ~s in definer ~s of type ~s."
@@ -55,9 +63,10 @@
       (funcall extra-options-writer definer extra-options))))
 
 (defun combine-option-writers (option-writers)
-  (lambda (definer options)
+  (lambda (definer given-options &aux (options (copy-list given-options)))
     ;; Apply each OPTION-WRITER-FUNCTION, if found appropriate keyword in the
-    ;; options of related definer.
+    ;; options of related definer. OPTIONS is copied first, because REMF
+    ;; below would otherwise change the caller's (often literal) list.
     (loop with no-value-p = (gensym)
           for (keyword writer-function) on option-writers by #'cddr
           for option = (getf options keyword no-value-p)

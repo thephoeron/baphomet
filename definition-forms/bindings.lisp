@@ -1,4 +1,4 @@
-;; Copyright (c) 2022, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;; Copyright (c) 2008-2026, the BAPHOMET Authors
 ;; Released under the MIT License. See baphomet/LICENSE for more information.
 
 (in-package :baphomet)
@@ -99,7 +99,8 @@
 (defmethod expand-definer ((definer load-time-constant-definer))
   (let* ((name (name-of definer))
          (variable-name
-          (intern (format nil "~:@(~s~s~)" (prefix-of definer) name))))
+          (intern (format nil "~:@(~a~a~)" (prefix-of definer) (symbol-name name))
+                  (or (symbol-package name) *package*))))
     `(progn
        (eval-when (:compile-toplevel :load-toplevel :execute)
          (defvar ,variable-name)
@@ -141,7 +142,7 @@
 (defclass symbol-macro-definer (variable-definer) ()
   (:metaclass definer-class))
 
-(defmethod initialize-definer ((definer variable-definer))
+(defmethod initialize-definer ((definer symbol-macro-definer))
   (initialize-and-validate-variable-like-definer definer))
 
 (defmethod expand-definer ((definer symbol-macro-definer))

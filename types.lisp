@@ -1,4 +1,4 @@
-;; Copyright (c) 2022, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;; Copyright (c) 2008-2026, the BAPHOMET Authors
 ;; Released under the MIT License. See baphomet/LICENSE for more information.
 
 (in-package :baphomet)
@@ -77,7 +77,7 @@ TABLE."
              table)
     plist))
 
-;;;; === [[ :: [derived-type] STRING-DESIGNATOR :: ]] ===================================================================================================== ;;;;
+;;;; === [[ :: [derived-type] TYPE-DESIGNATOR :: ]] ======================================================================================================= ;;;;
 
 #+lispworks
 (deftype type-designator ()
@@ -97,27 +97,58 @@ TABLE."
 
 ;;;; === [[ :: [derived-type] PROPER-LIST :: ]] =========================================================================================================== ;;;;
 
+(defun %proper-list-p (thing)
+  "True if THING is a list that ends in NIL (the empty list included)."
+  (and (listp thing)
+       (handler-case (list-length thing)
+         (type-error () nil))))
+
 (deftype proper-list (&optional (element-type '*))
-  `(and list (cons ,element-type *)))
+  "A list that ends in NIL. With ELEMENT-TYPE, a non-empty proper list whose
+first element is of ELEMENT-TYPE."
+  (if (eq element-type '*)
+      '(and list (satisfies %proper-list-p))
+      `(and (cons ,element-type) (satisfies %proper-list-p))))
 
 (defun proper-list-p (thing &optional (element-type '*))
-  (typep thing `(and list (proper-list ,element-type))))
+  "True if THING is of type (PROPER-LIST ELEMENT-TYPE)."
+  (typep thing `(proper-list ,element-type)))
 
 ;;;; === [[ :: [derived-type] PROPERTY-LIST :: ]] ========================================================================================================= ;;;;
 
+(defun %property-list-p (thing)
+  "True if THING is a proper list of even length whose keys are keywords."
+  (and (%proper-list-p thing)
+       (evenp (length thing))
+       (loop for key in thing by #'cddr always (keywordp key))))
+
 (deftype property-list (&optional (element-type '*))
-  `(and list (cons keyword (cons ,element-type *))))
+  "A proper list of even length that alternates keyword keys and values. With
+ELEMENT-TYPE, a non-empty one whose first value is of ELEMENT-TYPE."
+  (if (eq element-type '*)
+      '(and list (satisfies %property-list-p))
+      `(and (cons keyword (cons ,element-type)) (satisfies %property-list-p))))
 
 (defun property-list-p (thing)
+  "True if THING is of type PROPERTY-LIST."
   (typep thing 'property-list))
 
 ;;;; === [[ :: [derived-type] ASSOCIATION-LIST :: ]] ====================================================================================================== ;;;;
 
+(defun %association-list-p (thing)
+  "True if THING is a proper list whose elements are conses or NIL."
+  (and (%proper-list-p thing)
+       (every #'listp thing)))
+
 (deftype association-list (&optional (key-type 'string-designator) (element-type '*))
-  `(and list (cons (cons ,key-type ,element-type) *)))
+  "A proper list of conses (NIL entries allowed) whose first entry, if any, has
+a key of KEY-TYPE and a datum of ELEMENT-TYPE."
+  `(and list (satisfies %association-list-p)
+        (or null (cons (or null (cons ,key-type ,element-type))))))
 
 (defun association-list-p (thing &optional (key-type 'string-designator) (element-type '*))
-  (typep thing `(association-list ,@key-type ,@element-type)))
+  "True if THING is of type (ASSOCIATION-LIST KEY-TYPE ELEMENT-TYPE)."
+  (typep thing `(association-list ,key-type ,element-type)))
 
 ;;;; === [[ :: [parametric-type] EVAL-OP :: ]] ================================================================================================ ;;;;
 
@@ -173,8 +204,9 @@ TABLE."
 ;;;; === [[ :: [struct] MODULE :: ]] ====================================================================================================================== ;;;;
 
 (defstruct (module)
-  (unit nil :type function)
-  (symspace nil :type hash-table))
+  "A unit of code and the table of the symbols it defines."
+  (unit nil :type (or null function))
+  (symspace (make-hash-table :test 'equal) :type hash-table))
 
 ;;;; === [[ :: [struct] SIGNATURE :: ]] =================================================================================================================== ;;;;
 
@@ -193,8 +225,8 @@ TABLE."
 
 (defstruct (interface (:type list) :named (:conc-name i-) (:copier nil)
                       (:constructor interface (name module signature)))
-  (name nil :type string)
-  (module nil :type module)
+  (name nil :type (or null string))
+  (module nil :type (or null module))
   (signature nil :type signature)
   (implementations nil :type (or hash-table null)))
 

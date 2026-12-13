@@ -1,1 +1,6 @@
-theme: jekyll-theme-hacker
+remote_theme: pages-themes/minimal@v0.2.0
+plugins:
+  - jekyll-remote-theme
+title: BAPHOMET
+description: Extensible definition forms supporting the packages-as-types convention for Common Lisp.
+logo: /assets/images/baphomet-logo.png

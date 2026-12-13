@@ -1,4 +1,4 @@
-;; Copyright (c) 2022, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;; Copyright (c) 2008-2026, the BAPHOMET Authors
 ;; Released under the MIT License. See baphomet/LICENSE for more information.
 
 (in-package :baphomet)
@@ -13,6 +13,24 @@
               (struct-definer #'slot-descs-of))
             definer)))
 
+(defun %format-slot-name (control name)
+  "The string CONTROL makes of NAME's symbol name. CONTROL is upcased and
+each ~S directive in it read as ~A, so the result doesn't depend on the
+printer variables or on *PACKAGE*."
+  (let ((control (string-upcase control)))
+    (with-standard-io-syntax
+      (format nil
+              (with-output-to-string (out)
+                (let ((i 0) (end (length control)))
+                  (loop while (< i end)
+                        do (let ((char (char control i))
+                                 (next (and (< (1+ i) end) (char control (1+ i)))))
+                             (cond ((char/= char #\~) (write-char char out) (incf i))
+                                   ((eql next #\S) (write-string "~A" out) (incf i 2))
+                                   ((eql next #\~) (write-string "~~" out) (incf i 2))
+                                   (t (write-char char out) (incf i)))))))
+              (symbol-name name)))))
+
 (defun ensure-slot-spec (definer test keyword fmt-accessor &optional (package *package*))
   (mapcar
    (lambda (slot-spec)
@@ -23,8 +41,7 @@
             slot-spec
             (list keyword
                   (intern
-                   (format nil (string-upcase (funcall fmt-accessor definer))
-                           (first slot-spec))
+                   (%format-slot-name (funcall fmt-accessor definer) (first slot-spec))
                    package))))))
    (slot-specs-of definer)))
 
@@ -54,7 +71,7 @@
   (ensure-slot-spec
    definer
    (lambda (slot-spec) (getf (rest slot-spec) :writer))
-   :writer #'reader-format-of))
+   :writer #'writer-format-of))
 
 ;; this is where the bad expansion is happening
 (defun expand-class-like-definer (definer function)
@@ -70,7 +87,9 @@
          (let ((make-sym (intern (format nil "~:@(make-~a~)" (name-of definer)))))
            (with-unique-names (keys)
              `((defun ,make-sym (&rest ,keys &key &allow-other-keys)
-                 (apply #'make-instance ',(name-of definer) :allow-other-keys t ,keys))
+                 ,(if (eq function 'define-condition)
+                      `(apply #'make-condition ',(name-of definer) ,keys)
+                      `(apply #'make-instance ',(name-of definer) :allow-other-keys t ,keys)))
                ,@(when (has-option-p definer #\e)
                    `((export ',make-sym)))))))))
 
@@ -134,11 +153,14 @@
                  (if (eql keyword indicator)
                      value
                      (get-field (cddr place) indicator))))))
+    ;; A writer named (SETF NAME) is exported as NAME.
     (remove nil (reduce (lambda (accum slot-spec)
                           (let ((options (rest (ensure-list slot-spec))))
-                            (union (list (get-field options :accessor)
-                                         (get-field options :writer)
-                                         (get-field options :reader))
+                            (union (mapcar (lambda (name)
+                                             (if (consp name) (second name) name))
+                                           (list (get-field options :accessor)
+                                                 (get-field options :writer)
+                                                 (get-field options :reader)))
                                    accum)))
                         (slot-specs-of definer)
                         :initial-value nil))))
@@ -182,8 +204,17 @@
   definer)
 
 (defun extract-struct-accessors (definer)
-  (mapcar (lambda (slot) (intern (format nil "~:@(~s-~s~)" (name-of definer) slot)))
-          (extract-slots definer)))
+  "The accessor names DEFSTRUCT makes for the slots of DEFINER's structure,
+honouring a :CONC-NAME option, interned in *PACKAGE* as DEFSTRUCT does."
+  (let* ((conc-option (find :conc-name (struct-options-of definer)
+                            :key (lambda (option) (car (ensure-list option)))))
+         (prefix (cond ((null conc-option)
+                        (concatenate 'string (symbol-name (name-of definer)) "-"))
+                       ((or (atom conc-option) (null (second conc-option)))
+                        "")
+                       (t (string (second conc-option))))))
+    (mapcar (lambda (slot) (intern (concatenate 'string prefix (symbol-name slot))))
+            (extract-slots definer))))
 
 (defmethod expand-definer ((definer struct-definer))
   `(progn
