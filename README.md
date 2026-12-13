@@ -38,8 +38,8 @@ hoodwinked into adopting the packages-as-types convention for the Blackfire and
 Quicksilver projects.
 
 [DEMACS]: https://github.com/vy/demacs/
-[DEFINER]: http://common-lisp.net/project/cl-def/
-[CL-DEF]: http://common-lisp.net/project/definer/
+[DEFINER]: http://common-lisp.net/project/definer/
+[CL-DEF]: http://common-lisp.net/project/cl-def/
 
 ## Status
 
