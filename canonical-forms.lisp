@@ -117,13 +117,13 @@ TARGET-BODY."
          (print-unreadable-object
              (,self ,stream-symbol :type ,type :identity ,identity)
            (let (,@(unless stream `((*standard-output* ,stream-symbol)))
-                 ,@(when package `((*package ,(find-package package)))))
+                 ,@(when package `((*package* (find-package ',package)))))
              ,@body))))))
 
 ;; Liberated from SHRDLU (the Common Lisp version in the Arcanum Collection)
 (defmacro def:fexpr (fexpr-name (fexpr-arg) &body fexpr-body)
   "Improved (*i.e.*, working) way to implement the defun-fexpr"
-  (let ((subr-name (intern (format nil "APPLY-~A" fexpr-name))))
+  (let ((subr-name (intern (concatenate 'string "APPLY-" (symbol-name fexpr-name)))))
     `(progn (defmacro ,fexpr-name (&rest ,fexpr-arg)
              `(,',subr-name ',,fexpr-arg))
             (defun ,subr-name (,fexpr-arg)
