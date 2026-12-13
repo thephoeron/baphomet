@@ -57,6 +57,12 @@ the `def:` or `define:` prefix with them.
   scaffolding.
 - API documentation for every exported symbol, in `docs/`.
 
+### Changed
+
+- The documentation site in `docs/` uses the Minimal theme for GitHub
+  Pages, pinned to its latest release, v0.2.0, in place of the Hacker
+  theme.
+
 ### Fixed
 
 - `def:definer` compiles and works: it makes the type-package, the definer
