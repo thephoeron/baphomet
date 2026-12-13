@@ -24,7 +24,7 @@ loaded, and the values (`=>`) shown are what they gave on SBCL 2.6.11.
 | [Utilities](utilities.md) | List and property-list helpers, and parsing definition bodies |
 | [Definers](definers.md) | The definer classes and protocol, and checking definer options |
 | [Definition forms](definition-forms.md) | The built-in definers for functions, macros, methods, types, variables, classes, conditions and structures |
-| [DEF](def.md) | `def:definer`, `def:fexpr` and `def:print-object-method` |
+| [DEF](def.md) | `def:definer`, `def:fexpr`, `fexpr-eval` and `def:print-object-method` |
 
 Conventions used on every page:
 

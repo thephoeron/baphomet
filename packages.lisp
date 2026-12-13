@@ -1364,6 +1364,7 @@
            ;; Utilities
            #:when-let
            #:ensure-function
+           #:fexpr-eval
            #:ensure-list
            #:ensure-plist
            #:ensure-symbol

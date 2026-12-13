@@ -120,12 +120,95 @@ TARGET-BODY."
                  ,@(when package `((*package* (find-package ',package)))))
              ,@body))))))
 
+;;; FEXPRs
+;;;
+;;; A Maclisp FEXPR gets its arguments unevaluated, as one list, and may
+;;; take a second parameter: the environment of the call, which it can pass
+;;; to EVAL. Common Lisp's EVAL takes no environment, and a caller's lexical
+;;; variables don't exist apart from its compiled code. So the environment
+;;; here is what the call site can capture when DEF:FEXPR's macro expands:
+;;; a reader and a writer for each lexical variable that the argument forms
+;;; name. FEXPR-EVAL evaluates a form with those variables in scope. The
+;;; lexical variables of an environment are found with the CLtL2 function
+;;; VARIABLE-INFORMATION, where the implementation has one.
+
+(defstruct (fexpr-environment (:constructor make-fexpr-environment (variables)))
+  "The lexical variables a FEXPR call captured, as (NAME READER WRITER)."
+  (variables '() :type list :read-only t))
+
+(defun %lexical-variable-p (symbol environment)
+  "True if SYMBOL names a lexical variable in the macro ENVIRONMENT. False
+where the implementation has no CLtL2 VARIABLE-INFORMATION. Outside SBCL
+it is looked up by name, in LispWorks' HCL or in CCL, so that a missing
+one can't stop BAPHOMET from loading."
+  (declare (ignorable symbol environment))
+  #+sbcl (eq (sb-cltl2:variable-information symbol environment) :lexical)
+  #-sbcl
+  (let ((lookup (some (lambda (package)
+                        (and (find-package package)
+                             (find-symbol "VARIABLE-INFORMATION" package)))
+                      '("HCL" "CCL"))))
+    (and lookup (fboundp lookup)
+         (eq (funcall lookup symbol environment) :lexical))))
+
+(defun %form-symbols (tree)
+  "The symbols in TREE, once each, leaving out NIL, keywords and constants."
+  (let ((seen '()))
+    (labels ((walk (x)
+               (cond ((consp x) (walk (car x)) (walk (cdr x)))
+                     ((and x (symbolp x) (not (keywordp x)) (not (constantp x)))
+                      (pushnew x seen)))))
+      (walk tree))
+    (nreverse seen)))
+
+(defun %capture-lexicals (forms environment)
+  "A form that makes a FEXPR-ENVIRONMENT holding a reader and a writer for
+each lexical variable of ENVIRONMENT that FORMS name."
+  `(make-fexpr-environment
+    (list ,@(loop for name in (%form-symbols forms)
+                  when (%lexical-variable-p name environment)
+                    collect (let ((value (gensym "VALUE")))
+                              `(list ',name
+                                     (lambda () ,name)
+                                     (lambda (,value) (setq ,name ,value))))))))
+
+(defun fexpr-variable (reader writer)
+  (declare (ignore writer))
+  (funcall reader))
+
+(defun (setf fexpr-variable) (value reader writer)
+  (declare (ignore reader))
+  (funcall writer value))
+
+(defun fexpr-eval (form &optional environment)
+  "Evaluate FORM as EVAL does, with the lexical variables that ENVIRONMENT,
+a FEXPR's second parameter, captured in scope: FORM can read them and set
+them. Without ENVIRONMENT, the same as EVAL."
+  (let ((variables (and environment (fexpr-environment-variables environment))))
+    (if variables
+        (eval `(symbol-macrolet
+                   ,(loop for (name reader writer) in variables
+                          collect `(,name (fexpr-variable ,reader ,writer)))
+                 ,form))
+        (eval form))))
+
 ;; Liberated from SHRDLU (the Common Lisp version in the Arcanum Collection)
-(defmacro def:fexpr (fexpr-name (fexpr-arg) &body fexpr-body)
-  "Improved (*i.e.*, working) way to implement the defun-fexpr"
+(defmacro def:fexpr (fexpr-name (fexpr-arg &optional (env-arg nil env-p)) &body fexpr-body)
+  "Improved (*i.e.*, working) way to implement the defun-fexpr. With
+ENV-ARG, the call's environment is passed too, for FEXPR-EVAL."
   (let ((subr-name (intern (concatenate 'string "APPLY-" (symbol-name fexpr-name)))))
-    `(progn (defmacro ,fexpr-name (&rest ,fexpr-arg)
-             `(,',subr-name ',,fexpr-arg))
-            (defun ,subr-name (,fexpr-arg)
-              ,@fexpr-body)
-            ',fexpr-name)))
+    (if env-p
+        (let ((whole (gensym "ARGUMENTS"))
+              (environment (gensym "ENVIRONMENT")))
+          `(progn (defmacro ,fexpr-name (&rest ,whole &environment ,environment)
+                    (list ',subr-name
+                          (list 'quote ,whole)
+                          (%capture-lexicals ,whole ,environment)))
+                  (defun ,subr-name (,fexpr-arg &optional ,env-arg)
+                    ,@fexpr-body)
+                  ',fexpr-name))
+        `(progn (defmacro ,fexpr-name (&rest ,fexpr-arg)
+                 `(,',subr-name ',,fexpr-arg))
+                (defun ,subr-name (,fexpr-arg)
+                  ,@fexpr-body)
+                ',fexpr-name))))

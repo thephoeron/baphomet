@@ -23,7 +23,8 @@
   :version (:read-file-form "VERSION")
   :licence "MIT"
   :depends-on (closer-mop
-               trivial-types)
+               trivial-types
+               (:feature :sbcl (:require :sb-cltl2)))
   :serial t
   :components ((:file "packages")
                (:module type-packages

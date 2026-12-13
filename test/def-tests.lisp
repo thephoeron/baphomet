@@ -80,6 +80,18 @@
       (expect-equal (length forms) (evaluate `(,name ,@forms))))
     (expect (fboundp (scratch-symbol (concatenate 'string "APPLY-" (symbol-name name)))))))
 
+(deftest fexpr-environment (:suite def :trials 20 :claim "With a second parameter, DEF:FEXPR passes the call's environment, and FEXPR-EVAL reads and sets the caller's lexical variables that the arguments name")
+  (let ((name (fresh-name "fxenv")))
+    (evaluate `(def:fexpr ,name (args env) (baphomet:fexpr-eval (first args) env)))
+    (with-factors ((a (integers -1000 1000))
+                   (b (integers -1000 1000)))
+      #+(or sbcl lispworks ccl clozure)
+      (progn
+        (expect-equal (+ a b) (evaluate `(let ((x ,a) (y ,b)) (,name (+ x y)))))
+        (expect-equal b (evaluate `(let ((x ,a)) (,name (setq x ,b)) x)))
+        (expect-equal (* 2 a) (funcall (compile nil `(lambda () (let ((x ,a)) (,name (* x 2))))))))
+      (expect-equal (+ a b) (evaluate `(,(scratch-symbol (concatenate 'string "APPLY-" (symbol-name name))) '((+ ,a ,b))))))))
+
 (defclass printed () ())
 
 (deftest print-object-method (:suite def :claim "DEF:PRINT-OBJECT-METHOD defines an unreadable PRINT-OBJECT method")

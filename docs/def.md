@@ -76,12 +76,35 @@ the macro when there is no `:expander` clause.
 
 **Kind:** macro.
 
-**Syntax:** `(def:fexpr name (argument) form*)`
+**Syntax:** `(def:fexpr name (argument [environment]) form*)`
 
 Defines NAME as a macro that passes its arguments, unevaluated, as one
 list to the function `apply-<name>`, which it also defines with FORMs as
-its body and ARGUMENT bound to that list. `apply-<name>` is interned in
-the current package. Returns NAME.
+its body and ARGUMENT bound to that list. Returns NAME. This is the
+Maclisp FEXPR, `(defun name fexpr (argument) ...)`, written as a macro and
+a function.
+
+With ENVIRONMENT, each call also passes its environment, bound to
+ENVIRONMENT: what [`fexpr-eval`](#fexpr-eval) needs to evaluate a form
+with the caller's lexical variables in scope. `apply-<name>` takes the
+environment as an optional second argument; called without one, it
+evaluates in the null lexical environment, as `eval` does.
+
+How it differs from a Maclisp FEXPR:
+
+- **Lexical variables:** a form the body evaluates with `eval` sees only
+  special variables. With ENVIRONMENT and `fexpr-eval`, it also sees the
+  caller's lexical variables, but only those that the call's argument
+  forms name, and not lexical functions, macros, blocks or tags. The
+  variables are found with the CLtL2 function `variable-information`, on
+  SBCL, LispWorks and Clozure CL; elsewhere the environment holds none.
+  Only SBCL has been tested.
+- **Calling it as a function:** NAME is a macro, so `funcall` and `apply`
+  don't work on it. Call `apply-<name>` with the list instead.
+- **Changing the arguments:** the argument list is a quoted constant, so
+  the body mustn't change it destructively.
+- **The helper's package:** `apply-<name>` is interned in the current
+  package, not in NAME's.
 
 ```lisp
 (def:fexpr quoted-count (args) (length args))
@@ -90,6 +113,34 @@ the current package. Returns NAME.
 => 3
 (apply-quoted-count '(1 2))
 => 2
+(def:fexpr eval-first (args env) (fexpr-eval (first args) env))
+=> EVAL-FIRST
+(let ((x 1) (y 2)) (eval-first (+ x y)))
+=> 3
+(let ((x 1)) (eval-first (setq x 7)) x)
+=> 7
+(apply-eval-first '((+ 1 1)))
+=> 2
+```
+
+### fexpr-eval
+
+**Kind:** function.
+
+**Syntax:** `(fexpr-eval form &optional environment)`
+
+Evaluates FORM as `eval` does, with the lexical variables that
+ENVIRONMENT, the second parameter of a [`def:fexpr`](#deffexpr), captured
+in scope. FORM can read those variables and set them. Without
+ENVIRONMENT, the same as `eval`.
+
+```lisp
+(fexpr-eval '(+ 1 2))
+=> 3
+(def:fexpr bump (args env) (fexpr-eval `(incf ,(first args)) env))
+=> BUMP
+(let ((n 41)) (bump n) n)
+=> 42
 ```
 
 ### def:print-object-method

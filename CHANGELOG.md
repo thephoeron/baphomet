@@ -52,6 +52,10 @@ the `def:` or `define:` prefix with them.
   `i-implementations`; `make-implementation`, `implementation-assertions`,
   `implementation-interface`, `implementation-machine-code`.
 - `BAPHOMET` exports `get-definer` and `*language*`.
+- `def:fexpr` takes an optional second parameter, the environment of the
+  call, and `BAPHOMET` exports `fexpr-eval`, which evaluates a form with
+  the caller's lexical variables that the arguments name in scope. On
+  SBCL this loads the `sb-cltl2` contrib.
 - A cl-falsify test suite, `baphomet/test`, run by
   `(asdf:test-system :baphomet)`. It replaces the empty Parachute
   scaffolding.
