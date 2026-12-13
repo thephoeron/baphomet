@@ -126,6 +126,6 @@ Version 0.1.0 was built and tested on macOS with the following Lisp implementati
 
 ## License
 
-Copyright &copy; 2008&ndash;2022, the Authors
+Copyright &copy; 2008&ndash;2026, the BAPHOMET Authors
 
 Released under the MIT License. See [LICENSE](./LICENSE) for more information.

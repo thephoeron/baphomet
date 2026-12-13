@@ -411,3 +411,9 @@ makes for a struct definer, interned in the current package.
  (initialize-definer (make-instance 'struct-definer :forms '((pair (:conc-name)) left right))))
 => (LEFT RIGHT)
 ```
+
+---
+
+Copyright &copy; 2008&ndash;2026, the [BAPHOMET Authors](https://github.com/thephoeron/baphomet#authors). Released under the [MIT License](https://github.com/thephoeron/baphomet/blob/main/LICENSE).
+
+Back to [//thephoeron.github.io/](https://thephoeron.github.io/)

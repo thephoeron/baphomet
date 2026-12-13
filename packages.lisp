@@ -1,4 +1,4 @@
-;; Copyright (c) 2022, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;; Copyright (c) 2008-2026, the BAPHOMET Authors
 ;; Released under the MIT License. See baphomet/LICENSE for more information.
 
 (in-package :baphomet/sys)

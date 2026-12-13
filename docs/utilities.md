@@ -185,3 +185,9 @@ macros to keep generated variables apart from the caller's.
 
 On LispWorks, BAPHOMET uses LispWorks' own `with-unique-names` and doesn't
 export one; that build hasn't been tested.
+
+---
+
+Copyright &copy; 2008&ndash;2026, the [BAPHOMET Authors](https://github.com/thephoeron/baphomet#authors). Released under the [MIT License](https://github.com/thephoeron/baphomet/blob/main/LICENSE).
+
+Back to [//thephoeron.github.io/](https://thephoeron.github.io/)
