@@ -56,6 +56,8 @@ the `def:` or `define:` prefix with them.
   `(asdf:test-system :baphomet)`. It replaces the empty Parachute
   scaffolding.
 - API documentation for every exported symbol, in `docs/`.
+- A project logo for the documentation site, `docs/assets/images/baphomet-logo.svg`,
+  with a 192 px PNG that the site shows.
 
 ### Changed
 
