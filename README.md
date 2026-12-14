@@ -108,6 +108,23 @@ disorganized:
 
 Version 0.2.0 is tested on SBCL 2.6.11 (Linux, x86-64).
 
+### Continuous integration
+
+GitHub Actions runs the test suite on seven implementations, each from its
+most recent binary release, on Ubuntu 24.04 (x86-64). Only SBCL's result
+decides whether a run passes; each of the others shows its own result. GCL
+isn't tested, because Quicklisp doesn't support it. Results on 2026-12-14:
+
+| Implementation | Version (where it comes from) | Result |
+|---|---|---|
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: 69 tests, 1171 trials |
+| Clozure CL | 1.14 (GitHub binary release, linuxx8664) | passes: 69 tests, 1171 trials |
+| ECL | 21.2.1 (Ubuntu's package `21.2.1+ds-4.1ubuntu2`; ECL publishes no Linux binaries) | fails to load: ECL doesn't accept `clos:funcallable-standard-object` as a superclass of `baphomet:definer` |
+| ABCL | 1.9.2 (abcl.org binary release, on OpenJDK 17.0.21.1) | fails 2 of 69 tests: `eval-op-types` and `type-packages` |
+| Clasp | 3.0.1-432-g90f0ff882 (the Clasp developers' nightly Ubuntu 24.04 package; its releases have no binaries) | fails 1 of 69 tests: `parse-components` |
+| GNU CLISP | 2.49.93+ (Ubuntu's package `1:2.49.20210628.gitde01f0f-3.1build3`; CLISP's last release, 2.49, is from 2010) | fails 5 of 69 tests: `eval-op-types`, `definer-end-to-end`, `exports-are-defined`, `every-export-has-an-entry` and `every-entry-has-an-example` |
+| CMUCL | 21f (common-lisp.net 32-bit x86 binary release) | fails to load: a package lock error (unexporting a symbol from `COMMON-LISP/COMPILER`) |
+
 Version 0.1.0 was built and tested on macOS with the following Lisp implementations:
 
 - LispWorks 8.0.0 (64-bit)
