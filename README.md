@@ -106,7 +106,8 @@ disorganized:
 
 ## Support
 
-Version 0.2.0 is tested on SBCL 2.6.11 (Linux, x86-64).
+Version 0.2.1 is tested on SBCL, Clozure CL, ECL, ABCL, Clasp and GNU CLISP
+(Linux, x86-64); see below.
 
 ### Continuous integration
 
@@ -144,8 +145,9 @@ Version 0.1.0 was built and tested on macOS with the following Lisp implementati
 
 - @thephoeron (maintainer)
 - @vy
-- Claude (Anthropic): the 0.2.0 repairs, the cl-falsify test suite and the
-  API documentation, orchestrated by @thephoeron
+- Claude (Anthropic): the 0.2.0 repairs, the cl-falsify test suite, the
+  API documentation and the 0.2.1 portability fixes, orchestrated by
+  @thephoeron
 
 ## License
 

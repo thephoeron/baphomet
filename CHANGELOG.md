@@ -4,6 +4,38 @@ All notable changes to BAPHOMET are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-14
+
+### Added
+
+- GitHub Actions CI on SBCL, Clozure CL, ECL, ABCL, Clasp and GNU CLISP,
+  each from its most recent binary release. Only SBCL decides whether a
+  run passes. The README lists each implementation's version and result.
+
+### Fixed
+
+- BAPHOMET loads on ECL. `definer-class` accepts a standard class as a
+  superclass, because ECL's `funcallable-standard-object` is one. The old
+  `validate-superclass` method specialised on an instance of `definer`,
+  so it never applied, and is removed. (#3)
+- Type packages leave out a nickname that already names another package.
+  On CMUCL and ECL the implementation's compiler package is called
+  `COMPILER`, which is also a nickname of `COMMON-LISP/COMPILER`; on
+  CMUCL loading failed with a package-lock error. (#3, #7)
+- `parse-components` no longer reads a `loop ... on` variable after the
+  loop ends, whose value there is up to the implementation. On Clasp, a
+  body made only of declarations came back with its last declaration also
+  among the forms. (#5)
+- The self-tests run on ECL, ABCL, Clasp and GNU CLISP: they read `docs/`
+  as UTF-8 through UIOP, compare nicknames as a set and printed objects
+  case-insensitively, check only `COMMON-LISP`'s external symbols, and
+  accept SUBTYPEP's "can't tell" answer for function types. (#3, #4, #5, #6)
+
+### Removed
+
+- CMUCL from CI. The dependency trivial-types checks type specifiers only
+  on SBCL, Clozure CL and ECL, so seven tests fail inside it on CMUCL. (#7)
+
 ## [0.2.0] - 2026-12-13
 
 ### Removed
