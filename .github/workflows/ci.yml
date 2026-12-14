@@ -1,5 +1,7 @@
-# Run the cl-falsify test suite on seven Common Lisp implementations,
-# each installed from its most recent binary release.  Each
+# Run the cl-falsify test suite on six Common Lisp implementations,
+# each installed from its most recent binary release.  CMUCL is left out:
+# baphomet's TYPE-DESIGNATOR uses trivial-types' TYPE-SPECIFIER-P, which
+# has no CMUCL support and rejects every built-in type there.  Each
 # implementation is its own job, so each shows its own result; only
 # SBCL's job decides whether the run passes (the others have
 # continue-on-error, so a failure there still shows on that job but does
@@ -37,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lisp: [sbcl, ccl, ecl, abcl, clasp, clisp, cmucl]
+        lisp: [sbcl, ccl, ecl, abcl, clasp, clisp]
     steps:
       - name: Check out baphomet
         uses: actions/checkout@v4
