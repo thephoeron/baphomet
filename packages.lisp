@@ -11,12 +11,36 @@
         *handle-warn-on-redefinition* :quiet)
   (rename-package 'dspec 'dspec '(defspec defspecs definition-specs definition-specifications)))
 
+;; A nickname that already names another package belongs to that package:
+;; CMUCL and ECL call their compiler package COMPILER, for instance.  So
+;; each type-package takes only the nicknames that are free (or already
+;; its own), rather than taking one from the implementation.
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defun free-nicknames (name nicknames)
+    "NICKNAMES without any that names a package other than the one named NAME."
+    (let ((own (find-package name)))
+      (remove-if (lambda (nickname)
+                   (let ((package (find-package nickname)))
+                     (and package (not (eq package own)))))
+                 nicknames))))
+
+(defmacro define-type-package (name &body options)
+  "UIOP:DEFINE-PACKAGE, but leaving out any nickname that already names
+another package."
+  `(define-package ,name
+     ,@(mapcar (lambda (option)
+                 (if (and (consp option) (eq (first option) :nicknames))
+                     (cons :nicknames (free-nicknames name (rest option)))
+                     option))
+               options)))
+
 ;; Then we define packages for the Common Lisp object/type model, and re-export
 ;; symbols according to the packages-as-types convention
 
 ;; Funcallables are directly re-exported
 
-(define-package common-lisp/special-operator
+(define-type-package common-lisp/special-operator
   (:nicknames cl/special-operator special-operator spec-op specop)
   (:recycle cl)
   (:export #:block
@@ -45,7 +69,7 @@
            #:throw
            #:unwind-protect))
 
-(define-package common-lisp/function
+(define-type-package common-lisp/function
   (:nicknames cl/function function)
   (:recycle cl)
   (:export #:+
@@ -593,7 +617,7 @@
            #:yes-or-no-p
            #:zerop))
 
-(define-package common-lisp/accessor-function
+(define-type-package common-lisp/accessor-function
   (:nicknames cl/accessor-function accessor-function accessor)
   (:recycle cl)
   (:export #:aref
@@ -664,13 +688,13 @@
            #:symbol-value
            #:values))
 
-(define-package common-lisp/local-function
+(define-type-package common-lisp/local-function
   (:nicknames cl/local-function local-function)
   (:recycle cl)
   (:export #:call-next-method
            #:next-method-p))
 
-(define-package common-lisp/macro-function
+(define-type-package common-lisp/macro-function
   (:nicknames cl/macro-function macro-function)
   (:recycle cl)
   (:export #:and
@@ -762,7 +786,7 @@
            #:with-slots
            #:with-standard-io-syntax))
 
-(define-package common-lisp/local-macro
+(define-type-package common-lisp/local-macro
   (:nicknames cl/local-macro local-macro)
   (:recycle cl)
   (:export #:call-method
@@ -771,32 +795,32 @@
            #:pprint-exit-if-list-exhausted
            #:pprint-pop))
 
-(define-package common-lisp/compiler-macro
+(define-type-package common-lisp/compiler-macro
   (:nicknames cl/compiler-macro compiler-macro)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/symbol-macro
+(define-type-package common-lisp/symbol-macro
   (:nicknames cl/symbol-macro symbol-macro)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/reader-macro
+(define-type-package common-lisp/reader-macro
   (:nicknames cl/reader-macro reader-macro)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/modify-macro
+(define-type-package common-lisp/modify-macro
   (:nicknames cl/modify-macro modify-macro)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/fexpr
+(define-type-package common-lisp/fexpr
   (:nicknames cl/fexpr fexpr)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/generic-function
+(define-type-package common-lisp/generic-function
   (:nicknames cl/generic-function generic-function)
   (:recycle cl)
   (:export #:add-method
@@ -824,7 +848,7 @@
            #:update-instance-for-different-class
            #:update-instance-for-redefined-class))
 
-(define-package common-lisp/method
+(define-type-package common-lisp/method
   (:nicknames cl/method method)
   (:reexport cl/generic-function)
   (:recycle cl)
@@ -832,7 +856,7 @@
 
 ;; Declarations can be directly re-exported too
 
-(define-package common-lisp/declaration
+(define-type-package common-lisp/declaration
   (:nicknames cl/declaration declaration)
   (:recycle cl)
   (:export #:declaration
@@ -846,7 +870,7 @@
            #:special
            #:type))
 
-(define-package common-lisp/declaration/optimize/quality
+(define-type-package common-lisp/declaration/optimize/quality
   (:nicknames cl/decl/optimize/quality optimize-quality quality)
   (:recycle cl)
   (:export #:compilation-speed
@@ -857,7 +881,7 @@
 
 ;; Other objects/types share a generic interface
 
-(define-package common-lisp/generic-interface
+(define-type-package common-lisp/generic-interface
   (:nicknames cl/generic-interface generic-interface)
   (:use c2cl)
   (:export #:instancep
@@ -868,49 +892,49 @@
            #:collapse
            #:invoke))
 
-(define-package common-lisp/environment
+(define-type-package common-lisp/environment
   (:nicknames cl/environment environment)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/binding
+(define-type-package common-lisp/binding
   (:nicknames cl/binding binding)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/reader
+(define-type-package common-lisp/reader
   (:nicknames cl/reader reader)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/evaluator
+(define-type-package common-lisp/evaluator
   (:nicknames cl/evaluator evaluator)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/compiler
+(define-type-package common-lisp/compiler
   (:nicknames cl/compiler compiler)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/package
+(define-type-package common-lisp/package
   (:nicknames cl/package package)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/type
+(define-type-package common-lisp/type
   (:nicknames cl/type type)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
@@ -939,7 +963,7 @@
            #:standard-char
            #:unsigned-byte))
 
-(define-package common-lisp/class
+(define-type-package common-lisp/class
   (:nicknames cl/class class)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
@@ -990,21 +1014,21 @@
            #:two-way-stream
            #:vector))
 
-(define-package common-lisp/object
+(define-type-package common-lisp/object
   (:nicknames cl/object object)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/structure
+(define-type-package common-lisp/structure
   (:nicknames cl/structure cl/struct structure struct)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/condition
+(define-type-package common-lisp/condition
   (:nicknames cl/condition condition)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
@@ -1040,7 +1064,7 @@
            #:undefined-function
            #:warning))
 
-(define-package common-lisp/restart
+(define-type-package common-lisp/restart
   (:nicknames cl/restart restart)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
@@ -1054,7 +1078,7 @@
 ;; A valid Type-Specifier is the name of a defined type, class, struct, condition,
 ;; or one of the symbols below as the operator of a compound type specifier
 
-(define-package common-lisp/type-specifier
+(define-type-package common-lisp/type-specifier
   (:nicknames cl/type-specifier cl/typespec type-specifier typespec)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface cl/type cl/class cl/struct cl/condition)
@@ -1068,13 +1092,13 @@
            #:satisfies
            #:values))
 
-(define-package common-lisp/boolean
+(define-type-package common-lisp/boolean
   (:nicknames cl/boolean boolean)
   (:recycle cl)
   (:export #:nil
            #:t))
 
-(define-package common-lisp/symbol
+(define-type-package common-lisp/symbol
   (:nicknames cl/symbol symbol)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
@@ -1090,35 +1114,35 @@
            #:type
            #:variable))
 
-(define-package common-lisp/number
+(define-type-package common-lisp/number
   (:nicknames cl/number number)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/fixnum
+(define-type-package common-lisp/fixnum
   (:nicknames cl/fixnum fixnum)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/constant/fixnum
+(define-type-package common-lisp/constant/fixnum
   (:nicknames cl/constant/fixnum const/fixnum)
   (:recycle cl)
   (:export #:array-dimension-limit
            #:array-rank-limit
            #:array-total-size-limit))
 
-(define-package common-lisp/integer
+(define-type-package common-lisp/integer
   (:nicknames cl/integer integer)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/constant/integer
+(define-type-package common-lisp/constant/integer
   (:nicknames cl/constant/integer const/integer)
   (:recycle cl)
   (:export #:call-arguments-limit
@@ -1130,14 +1154,14 @@
 ;; Will need to create type-packages for double, long, short, and single floats,
 ;; and reexport them in cl/float, and likewise for cl/constant/float. Ech.
 
-(define-package common-lisp/float
+(define-type-package common-lisp/float
   (:nicknames cl/float float)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/constant/float
+(define-type-package common-lisp/constant/float
   (:nicknames cl/constant/float const/float)
   (:recycle cl)
   (:export #:double-float-epsilon
@@ -1176,133 +1200,133 @@
            #:most-positive-single-float
            #:pi))
 
-(define-package common-lisp/real-number
+(define-type-package common-lisp/real-number
   (:nicknames cl/real-number real-number)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/rational-number
+(define-type-package common-lisp/rational-number
   (:nicknames cl/rational-number rational-number)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/complex-number
+(define-type-package common-lisp/complex-number
   (:nicknames cl/complex-number complex-number)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/character
+(define-type-package common-lisp/character
   (:nicknames cl/character character)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/cons-cells
+(define-type-package common-lisp/cons-cells
   (:nicknames cl/cons-cells cons-cells)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/sequence
+(define-type-package common-lisp/sequence
   (:nicknames cl/sequence)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/array
+(define-type-package common-lisp/array
   (:nicknames cl/array array)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/vector
+(define-type-package common-lisp/vector
   (:nicknames cl/vector vector)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/string
+(define-type-package common-lisp/string
   (:nicknames cl/string string)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/list
+(define-type-package common-lisp/list
   (:nicknames cl/list list)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export #:nil))
 
-(define-package common-lisp/constant/list
+(define-type-package common-lisp/constant/list
   (:nicknames cl/constant/list const/list)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export #:lambda-list-keywords))
 
-(define-package common-lisp/association-list
+(define-type-package common-lisp/association-list
   (:nicknames cl/association-list association-list)
   (:recycle cl)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:export))
 
-(define-package common-lisp/property-list
+(define-type-package common-lisp/property-list
   (:nicknames cl/property-list property-list)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/hash-table
+(define-type-package common-lisp/hash-table
   (:nicknames cl/hash-table hash-table)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/pathname
+(define-type-package common-lisp/pathname
   (:nicknames cl/pathname pathname)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/file
+(define-type-package common-lisp/file
   (:nicknames cl/file file)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/stream
+(define-type-package common-lisp/stream
   (:nicknames cl/stream stream)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/printer
+(define-type-package common-lisp/printer
   (:nicknames cl/printer printer)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
   (:recycle cl)
   (:export))
 
-(define-package common-lisp/format-string
+(define-type-package common-lisp/format-string
   (:nicknames cl/format-string format-string)
   (:use cl cl/generic-interface)
   (:reexport cl/generic-interface)
@@ -1312,7 +1336,7 @@
 ;; Now we can define the Baphomet package to handle the machinery of extensible
 ;; definers
 
-(define-package baphomet
+(define-type-package baphomet
   (:use c2cl)
   (:documentation "Extensible definer macros.")
   #+lispworks
@@ -1442,7 +1466,7 @@
 ;; Last but not least, we define the definer package to expose the API of
 ;; extensible definers
 
-(define-package def
+(define-type-package def
   (:nicknames define)
   (:use c2cl baphomet)
   ;; base definition functor: DEF:DEFINER also exports each definition form
