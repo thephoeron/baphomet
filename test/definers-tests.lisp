@@ -6,7 +6,9 @@
 
 (deftest definer-instances (:suite definers :claim "A definer is a funcallable instance whose slots default to NIL")
   (let ((d (make-instance 'baphomet:function-definer :name 'foo :options '(:e) :forms '(foo () 1))))
-    (expect (functionp d))
+    ;; Not FUNCTIONP: on ECL a funcallable instance is a function only once
+    ;; its funcallable-instance function is set, and a definer's never is.
+    (expect (typep d 'closer-mop:funcallable-standard-object))
     (expect (typep d 'baphomet:definer))
     (expect-equal 'foo (baphomet:name-of d))
     (expect-equal '(:e) (baphomet:options-of d))

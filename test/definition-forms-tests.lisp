@@ -64,7 +64,9 @@
              `(,class (self stream) (format stream "x=~a" (slot-value self 'x))))
     (expect-equal (format nil "#<~a x=3>" (symbol-name class))
                   (let ((*package* (find-package :baphomet/test-scratch)))
-                    (prin1-to-string (make-instance class :x 3))))
+                    (prin1-to-string (make-instance class :x 3)))
+                  ;; ECL prints the type's name in lower case.
+                  :test #'string-equal)
     (expect-signals error (expand 'baphomet:print-object-definer '() '(pt (a b c) 1)))))
 
 (deftest constant-definer (:suite definition-forms :claim "CONSTANT-DEFINER defines a documented constant, and needs a value")

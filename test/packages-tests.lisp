@@ -20,6 +20,11 @@
       (handler-case (progn (typep nil symbol) t)
         (error () nil))))
 
+(defun cl-external-p (symbol)
+  "True if SYMBOL is an external symbol of COMMON-LISP."
+  (multiple-value-bind (cl status) (find-symbol (symbol-name symbol) :common-lisp)
+    (and (eq cl symbol) (eq status :external))))
+
 (defun external-symbols (package)
   (let ((symbols '()))
     (do-external-symbols (symbol package symbols)
@@ -40,7 +45,9 @@
 (deftest exports-are-defined (:suite packages :claim "Every symbol BAPHOMET, DEF and the type-packages export names something")
   (dolist (package (list* :baphomet :def (type-packages)))
     (dolist (symbol (external-symbols package))
-      (unless (eq (symbol-package symbol) (find-package :common-lisp))
+      ;; CL's own symbols are CL's to define; CLISP's CALL-NEXT-METHOD, for
+      ;; one, has its home in CLOS and is defined only inside methods.
+      (unless (cl-external-p symbol)
         (expect (definedp symbol)
                 (format nil "~a:~a" (package-name (find-package package)) (symbol-name symbol)))))))
 
@@ -48,8 +55,10 @@
   (expect-equal 57 (length (type-packages)))
   (dolist (package (type-packages))
     (dolist (symbol (external-symbols package))
-      (let ((cl (find-symbol (symbol-name symbol) :common-lisp)))
-        (when cl
+      ;; Only CL's external symbols: ABCL's CL package has internal ones,
+      ;; such as NEW, that share a name with a type-package's own.
+      (multiple-value-bind (cl status) (find-symbol (symbol-name symbol) :common-lisp)
+        (when (eq status :external)
           (expect (eq cl symbol) (format nil "~a:~a" (package-name package) (symbol-name symbol)))))))
   (expect (eq 'cl:block (find-symbol "BLOCK" "SPECIAL-OPERATOR")))
   (expect (externalp (find-symbol "LIST" "CL/LIST"))))

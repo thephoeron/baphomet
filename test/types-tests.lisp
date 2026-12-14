@@ -78,9 +78,15 @@
     (expect (not (baphomet:string-designator-p x)))))
 
 (deftest eval-op-types (:suite types :claim "Every evaluation operator names a FUNCTION type")
-  (dolist (op '(baphomet:eval-op baphomet:-> baphomet:<- baphomet:>> baphomet:=> baphomet:*> baphomet:<*>))
-    (expect (subtypep `(,op (fixnum) fixnum) 'function) (string op))
-    (expect (subtypep 'function `(,op * *)) (string op))))
+  ;; SUBTYPEP may answer "can't tell" (false, false) for the list form of
+  ;; FUNCTION (CLHS SUBTYPEP), and ABCL does for these, so only a definite
+  ;; "no" fails.  Not (,OP * *): CLISP rejects * as an argument list.
+  (flet ((not-refuted (type supertype)
+           (multiple-value-bind (subtype-p certain) (subtypep type supertype)
+             (or subtype-p (not certain)))))
+    (dolist (op '(baphomet:eval-op baphomet:-> baphomet:<- baphomet:>> baphomet:=> baphomet:*> baphomet:<*>))
+      (expect (not-refuted `(,op (fixnum) fixnum) 'function) (string op))
+      (expect (not-refuted `(,op (fixnum) fixnum) '(function (fixnum) fixnum)) (string op)))))
 
 (deftest eval-op-declaims (:suite types :claim "An evaluation-operator macro declaims the function's FTYPE")
   (let ((name (fresh-name "typed")))
