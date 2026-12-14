@@ -24,6 +24,12 @@ begins the type-package's \"<LANGUAGE>.TYPES.<NAME>\" nickname.")
 (defmethod validate-superclass ((class definer-class) (superclass funcallable-standard-class))
   t)
 
+;; FUNCALLABLE-STANDARD-OBJECT is itself a STANDARD-CLASS on some
+;; implementations (ECL), so a definer class must accept a standard class
+;; as a superclass too.  This has to be in place before DEFINER below.
+(defmethod validate-superclass ((class definer-class) (superclass standard-class))
+  t)
+
 (defclass definer (funcallable-standard-object)
   ((name :initarg :name :initform nil :accessor name-of)
    (options :initarg :options :initform nil :accessor options-of)
@@ -32,9 +38,6 @@ begins the type-package's \"<LANGUAGE>.TYPES.<NAME>\" nickname.")
    (call-form :initarg :call-form :initform nil :accessor call-form-of)
    (forms :initarg :forms :initform nil :accessor forms-of))
   (:metaclass definer-class))
-
-(defmethod validate-superclass ((class definer) (superclass funcallable-standard-object))
-  t)
 
 (def:print-object-method (definer :identity nil) (self stream)
   (format stream "definer ~s" (name-of self)))

@@ -23,8 +23,9 @@
     (expect-equal (intern name :def) (define-definer name :clauses *defun-expander*))
     (let ((package (find-package name)))
       (expect package)
-      (expect-equal (list (format nil "COMMON-LISP.TYPES.~a" name) (format nil "CL.TYPE.~a" name))
-                    (and package (package-nicknames package)))
+      ;; Sorted: the order of PACKAGE-NICKNAMES is up to the implementation.
+      (expect-equal (sort (list (format nil "COMMON-LISP.TYPES.~a" name) (format nil "CL.TYPE.~a" name)) #'string<)
+                    (and package (sort (copy-list (package-nicknames package)) #'string<)))
       (expect (member (find-package :baphomet) (and package (package-use-list package)))))
     (expect (externalp (intern name :def)))
     (let ((class (baphomet:get-definer name :baphomet/test-scratch)))
@@ -97,7 +98,9 @@
 (deftest print-object-method (:suite def :claim "DEF:PRINT-OBJECT-METHOD defines an unreadable PRINT-OBJECT method")
   (eval '(def:print-object-method (printed :identity nil) (self stream)
           (write-string "plain" stream)))
-  (expect-equal "#<PRINTED plain>" (let ((*package* (find-package :baphomet/test))) (prin1-to-string (make-instance 'printed))))
+  ;; STRING-EQUAL: ECL prints the type's name in lower case.
+  (expect-equal "#<PRINTED plain>" (let ((*package* (find-package :baphomet/test))) (prin1-to-string (make-instance 'printed)))
+                :test #'string-equal)
   (eval '(def:print-object-method (printed :identity nil :type nil :package :keyword) (self)
           (prin1 'car)))
   (expect-equal "#<COMMON-LISP:CAR>" (let ((*package* (find-package :baphomet/test))) (prin1-to-string (make-instance 'printed))))

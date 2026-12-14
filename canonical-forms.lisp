@@ -82,21 +82,24 @@ are discarded \(that is, the body is an implicit PROGN)."
 (defun parse-components (body)
   "Parses supplied BODY with respect to ([[declaration* | documentation]] form*)
 pattern and returns list of DECLARATIONS, DOCUMENTATION and FORM values."
-  (loop with declarations
-        with documentation
-        for forms on body
-        for form = (first forms)
-        while forms
-        do (let ((form (car forms)))
-             (cond ((and (listp form)
-                         (eql (car form) 'declare))
-                    (push form declarations))
-                   ((and (stringp form)
-                         (null documentation)
-                         (cdr forms))
-                    (setq documentation form))
-                   (t (loop-finish))))
-        finally (return (list (nreverse declarations) documentation forms))))
+  ;; Not LOOP's FOR ... ON with FORMS read in FINALLY: the value of an
+  ;; iteration variable after the loop ends is up to the implementation, and
+  ;; Clasp leaves the last cons there when BODY is all declarations.
+  (let ((declarations '())
+        (documentation nil)
+        (forms body))
+    (loop while forms
+          do (let ((form (car forms)))
+               (cond ((and (listp form)
+                           (eql (car form) 'declare))
+                      (push form declarations))
+                     ((and (stringp form)
+                           (null documentation)
+                           (cdr forms))
+                      (setq documentation form))
+                     (t (return))))
+             (setq forms (cdr forms)))
+    (list (nreverse declarations) documentation forms)))
 
 (defmacro with-components ((declarations docstring rest) target-body &body body)
   "Binds passed DECLARATIONS, DOCSTRING and REST to the related parts of the
