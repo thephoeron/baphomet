@@ -1,5 +1,8 @@
 # BAPHOMET
 
+[![Quicklisp](https://quickdocs.org/badge/baphomet.svg)](https://quickdocs.org/baphomet)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+
 Extensible definition forms supporting packages-as-types convention for Common Lisp.
 
 ## About
