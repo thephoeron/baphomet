@@ -1,5 +1,8 @@
 # BAPHOMET
 
+[![Quicklisp](https://quickdocs.org/badge/baphomet.svg)](https://quickdocs.org/baphomet)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+
 Extensible definition forms supporting packages-as-types convention for Common Lisp.
 
 ## About
@@ -30,6 +33,49 @@ stick to the interface and follow the packages-as-types convention devoutly,
 you shouldn't run into any trouble while I nitpick over the best way to enforce
 type-validation on a package basis.
 
+## Installing
+
+`BAPHOMET` is in [Quicklisp](https://www.quicklisp.org/beta/):
+
+```lisp
+(ql:quickload "baphomet")
+```
+
+For changes made since Quicklisp's last release, clone this repository into
+`~/quicklisp/local-projects/`, and the same form loads your copy instead.
+
+## Usage
+
+Work in a package that uses `common-lisp` and `baphomet`. The definition forms
+are in the package `def`, and are written with its prefix:
+
+```lisp
+(defpackage #:my-definers (:use #:common-lisp #:baphomet))
+(in-package #:my-definers)
+```
+
+`def:definer` makes a new kind of definition form. This one, `def:widget`,
+defines a function. Its `e` option exports the new form from `def`:
+
+```lisp
+(def:definer widget (#\e) (=> widget (x) t)
+  (:expander `(defun ,(name-of definer) ,@(forms-of definer))))
+```
+
+A definition names what it defines, the types of its arguments and the type of
+its result in one signature, after the options. Then come the forms that the
+expander works with, here a lambda list and a body:
+
+```lisp
+(def:widget () (=> double (x) t) (x) (* 2 x))
+(double 21)  ; => 42
+```
+
+[DEF](docs/def.md) has every clause and option, and
+[Definition forms](docs/definition-forms.md) the built-in definers for
+functions, macros, methods, types, variables, classes, conditions and
+structures.
+
 ## History
 
 The `BAPHOMET` library began life as a fork of [DEMACS][], went through a few
@@ -56,26 +102,16 @@ warnings on SBCL, and has a full test suite and API documentation:
 - The parser module is a small internal registry of rules, not yet part of
   the definer syntax.
 - The test suite uses [cl-falsify](https://github.com/thephoeron/cl-falsify):
-  run it with `(asdf:test-system :baphomet)`.
+  load it with `(ql:quickload "baphomet/test")`, then run it with
+  `(asdf:test-system "baphomet")`.
 - The API is documented in [docs/](docs/README.md).
 
 See [CHANGELOG.md](CHANGELOG.md) for the full list of changes, including
 the exports that were removed.
 
-The type-categories listed below are still left out, and the LispWorks
-parts of the code haven't been tested since the rewrite.
-
-### 03-27-2022
-
-The present codebase was in the midst of yet another massive rewrite, so the
-documentation has been excluded from the present code-dump due to its appalling
-inapplicability.
-
-The current code-base doesn't compile and load, but I hope to get it working for
-the next Quicklisp release.
-
-I've excluded the following type-categories from this code-dump, because they
-depend on or are dependencies for unreleased Black Brane software:
+The LispWorks parts of the code haven't been tested since the rewrite. These
+type-categories are still left out, because they depend on, or are needed by,
+software that hasn't been released:
 
 - primitives
 - environments
@@ -89,20 +125,6 @@ depend on or are dependencies for unreleased Black Brane software:
 - analogues
 - metamachines
 - machines
-
-Some code was extracted from `BAPHOMET` and moved to the Quicksilver quantum
-compiler suite, but it will be returned to this library because it's needed here
-as part of the support for the packages-as-types convention.
-
-Additionally, in the process of this rewrite the code-base got a little
-disorganized:
-
-- macro-definers are in `definition-forms/functions.lisp`
-- first-class evaluation operators are in `types.lisp`
-- `def:fexpr` is in `canonical-forms.lisp`
-- the parser module doesn't follow `BAPHOMET` definer syntax
-- the `BAPHOMET` and `DEF` packages still export symbols that no longer exist in
-  this code-dump
 
 ## Support
 

@@ -145,4 +145,17 @@ the `def:` or `define:` prefix with them.
 
 ## [0.1.0] - 2022-05-01
 
-The code dump described in the README's 03-27-2022 note.
+A code dump from the middle of a rewrite, as of 2022-03-27. It didn't compile
+or load, and the documentation was left out because it no longer applied.
+
+- Left out, because they depended on, or were needed by, unreleased Black Brane
+  software: the type-categories primitives, environments, namespaces,
+  readtables, interfaces, sequences, categories, domains, models, analogues,
+  metamachines and machines.
+- Some code had moved to the Quicksilver quantum compiler suite, and was to
+  return, because the packages-as-types convention needs it here.
+- The rewrite had left the code a little disorganized: the macro-definers were
+  in `definition-forms/functions.lisp`, the first-class evaluation operators in
+  `types.lisp` and `def:fexpr` in `canonical-forms.lisp`; the parser module
+  didn't follow the definer syntax; and the packages `BAPHOMET` and `DEF`
+  exported symbols that no longer existed.
