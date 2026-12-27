@@ -1,6 +1,7 @@
 # BAPHOMET
 
 [![Quicklisp](https://quickdocs.org/badge/baphomet.svg)](https://quickdocs.org/baphomet)
+[![CI](https://github.com/thephoeron/baphomet/actions/workflows/ci.yml/badge.svg)](https://github.com/thephoeron/baphomet/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 Extensible definition forms supporting packages-as-types convention for Common Lisp.
@@ -41,8 +42,18 @@ type-validation on a package basis.
 (ql:quickload "baphomet")
 ```
 
-For changes made since Quicklisp's last release, clone this repository into
-`~/quicklisp/local-projects/`, and the same form loads your copy instead.
+For changes made since Quicklisp's last release, add
+[Ultralisp](https://ultralisp.org/), which follows this repository, to
+Quicklisp:
+
+```lisp
+(ql-dist:install-dist "http://dist.ultralisp.org/" :prompt nil)
+```
+
+In a new session, the same `ql:quickload` loads the latest version. Quicklisp
+then takes any other library that Ultralisp has from there too. If you would
+rather not, clone this repository into `~/quicklisp/local-projects/`, and the
+same form loads your copy instead.
 
 ## Usage
 
