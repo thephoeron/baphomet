@@ -12,17 +12,19 @@ Examples on this page run in a package that uses `common-lisp` and
 
 An evaluation operator names how a function's arguments become its value.
 Each one is both a macro, which declaims a function's type, and a type
-specifier, which reads as `function`. They differ only in the name they
-give the relation; the type each makes is the same.
+specifier, which reads as `function`. The operators stand for different
+ways of evaluating, but the type each makes is the same, so the compiler
+doesn't see or check the difference. A [`signature`](#signature-signature-p-signature-eval-op-signature-name-signature-typed-lambda-list-signature-return-type)
+keeps the operator it was made with.
 
-| Operator | Reads as |
-|---|---|
-| `=>` | returns |
-| `->` | reduces to |
-| `<-` | reduces from |
-| `>>` | expands to |
-| `*>` | implicitly returns |
-| `<*>` | captures an environment from bindings |
+| Operator | Reads as | How it evaluates |
+|---|---|---|
+| `=>` | returns | in the lexical environment, then returns to the caller |
+| `->` | reduces to | a left fold: reduces the form from left to right |
+| `<-` | reduces from | a right fold: reduces the form from right to left |
+| `>>` | expands to | expands the form in place, destructively |
+| `*>` | implicitly returns | serially, in the dynamic environment, usually because of structure or for side effects |
+| `<*>` | captures an environment from bindings | a dynamic closure |
 
 ### =>, ->, <-, >>, *>, <*>
 
